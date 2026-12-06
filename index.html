@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIS Pangkalan Kota Sukabumi | PPDB Tahun Ajaran 2027/2028</title>
+  <meta name="description" content="Website Resmi Madrasah Ibtidaiyah Swasta (MIS) Pangkalan, Lembursitu, Kota Sukabumi. Mewujudkan Generasi Islami, Cerdas, dan Berakhlakul Karimah." />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Appwrite Web SDK (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            tealbrand: {
+              50: '#eefaf9',
+              100: '#d5f2ef',
+              500: '#0f8a83',
+              600: '#0b726c',
+              700: '#085955',
+              800: '#064542',
+              900: '#043230',
+            },
+            goldbrand: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .islamic-pattern {
+      background-color: #085955;
+      background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1.5px, transparent 1.5px),
+                        radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, #085955 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
+
+    iframe[src*="netlify"],
+    #netlify-identity-widget,
+    [data-netlify-deploy-id] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-700 bg-white antialiased overflow-x-hidden">
+
+  <!-- ==================== 1. TOP BAR & HEADER ==================== -->
+  <header class="bg-white border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+      <!-- Logo & Nama Madrasah (Rata Kiri) -->
+      <a href="#beranda" class="flex items-center gap-3.5 mr-auto">
+        <img 
+          src="assets/logo-mis-pangkalan.png" 
+          alt="Logo MIS Pangkalan" 
+          class="w-12 h-12 object-contain shrink-0"
+        />
+        <div class="text-left">
+          <span class="block text-[11px] font-bold tracking-wider uppercase text-tealbrand-600">Madrasah Ibtidaiyah Swasta</span>
+          <span class="block text-lg font-extrabold text-slate-900 leading-tight">MIS PANGKALAN</span>
+          <span class="block text-[11px] text-slate-500">NPSN: 60709695 • Lembursitu, Kota Sukabumi</span>
+        </div>
+      </a>
+
+      <!-- Info Kontak Atas (Desktop) -->
+      <div class="hidden md:flex items-center gap-6 text-xs text-slate-600 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-tealbrand-50 text-tealbrand-700 flex items-center justify-center">
+            <i class="fa-solid fa-phone"></i>
+          </div>
+          <div>
+            <p class="text-slate-400">Admin PPDB</p>
+            <p id="headerWaText" class="font-bold text-slate-800">0852-1250-9872</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-tealbrand-50 text-tealbrand-700 flex items-center justify-center">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+          <div>
+            <p class="text-slate-400">Jam Operasional</p>
+            <p class="font-bold text-slate-800">Senin – Sabtu (07.00–13.00)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="#lokasi" title="Lokasi Google Maps" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-tealbrand-600 hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-location-dot"></i></a>
+          <a id="headerWaLink" href="https://wa.me/6285212509872" target="_blank" title="WhatsApp Admin" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-tealbrand-600 hover:text-white flex items-center justify-center transition"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+      </div>
+
+      <!-- Tombol Mobile Menu -->
+      <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100" aria-label="Buka Menu">
+        <i class="fa-solid fa-bars text-xl"></i>
+      </button>
+    </div>
+
+    <!-- Bilah Navigasi Hijau Teal -->
+    <nav class="bg-tealbrand-700 text-white sticky top-0 z-40 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="hidden md:flex items-center justify-between py-2.5">
+          <ul class="flex items-center gap-7 text-sm font-medium">
+            <li><a href="#beranda" class="text-goldbrand-400 font-semibold">Beranda</a></li>
+            <li><a href="#profil" class="hover:text-goldbrand-400 transition">Profil Madrasah</a></li>
+            <li><a href="#kurikulum" class="hover:text-goldbrand-400 transition">Kurikulum & Program</a></li>
+            <li><a href="#ppdb" class="hover:text-goldbrand-400 transition">Info PPDB</a></li>
+            <li><a href="#galeri" class="hover:text-goldbrand-400 transition">Galeri</a></li>
+            <li><a href="#berita" class="hover:text-goldbrand-400 transition">Info Terbaru</a></li>
+            <li><a href="#lokasi" class="hover:text-goldbrand-400 transition">Kontak & Lokasi</a></li>
+          </ul>
+          <button onclick="openModalPPDB()" class="bg-goldbrand-500 hover:bg-goldbrand-400 text-slate-900 font-bold text-xs uppercase tracking-wider px-5 py-2.5 rounded-full shadow transition cursor-pointer">
+            <i class="fa-solid fa-pen-to-square mr-1.5"></i> Daftar PPDB
+          </button>
+        </div>
+
+        <!-- Dropdown Menu Mobile -->
+        <div id="mobileMenu" class="hidden md:hidden pb-4 pt-2 space-y-2 text-sm">
+          <a href="#beranda" onclick="closeMobileMenu()" class="block py-1.5 text-goldbrand-400 font-semibold">Beranda</a>
+          <a href="#profil" onclick="closeMobileMenu()" class="block py-1.5 hover:text-goldbrand-400">Profil Madrasah</a>
+          <a href="#kurikulum" onclick="closeMobileMenu()" class="block py-1.5 hover:text-goldbrand-400">Kurikulum & Program</a>
+          <a href="#ppdb" onclick="closeMobileMenu()" class="block py-1.5 hover:text-goldbrand-400">Info PPDB</a>
+          <a href="#galeri" onclick="closeMobileMenu()" class="block py-1.5 hover:text-goldbrand-400">Galeri</a>
+          <a href="#berita" onclick="closeMobileMenu()" class="block py-1.5 hover:text-goldbrand-400">Info Terbaru</a>
+          <a href="#lokasi" onclick="closeMobileMenu()" class="block py-1.5 hover:text-goldbrand-400">Kontak & Lokasi</a>
+          <button onclick="closeMobileMenu(); openModalPPDB();" class="w-full mt-2 bg-goldbrand-500 text-slate-900 font-bold py-2.5 rounded-lg">
+            Daftar PPDB Sekarang
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== 2. HERO BANNER (BERANDA) ==================== -->
+  <section id="beranda" class="islamic-pattern text-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      
+      <!-- Kolom Kiri: Foto Siswa (Dinamis dari Appwrite id="heroImage") -->
+      <div class="lg:col-span-5 order-2 lg:order-1 flex justify-center">
+        <div class="relative">
+          <div class="w-72 h-72 sm:w-80 sm:h-80 rounded-3xl overflow-hidden border-4 border-goldbrand-400/80 shadow-2xl bg-tealbrand-800">
+            <img id="heroImage" src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80" alt="Siswa MIS Pangkalan Sukabumi" class="w-full h-full object-cover" />
+          </div>
+          <!-- Badge Akreditasi B -->
+          <div class="absolute -bottom-4 -right-2 sm:-right-4 bg-white text-slate-800 px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-goldbrand-500 text-white flex items-center justify-center font-extrabold text-sm">B</div>
+            <div class="text-xs">
+              <p class="font-bold text-slate-900">Terakreditasi B</p>
+              <p class="text-slate-500">Kemenag RI • NPSN 60709695</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Headline & Sub-headline -->
+      <div class="lg:col-span-7 order-1 lg:order-2 space-y-5">
+        <span class="inline-flex items-center gap-2 bg-tealbrand-900/70 border border-goldbrand-400/40 text-goldbrand-400 text-xs font-bold px-3.5 py-1.5 rounded-full">
+          <i class="fa-solid fa-star"></i> PPDB MIS PANGKALAN TAHUN AJARAN 2027/2028
+        </span>
+        
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          Mewujudkan Generasi <span class="text-goldbrand-400">Islami, Cerdas,</span> dan <span class="text-goldbrand-400">Berakhlakul Karimah.</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-tealbrand-50/90 max-w-2xl leading-relaxed">
+          Selamat datang di website resmi <strong>Madrasah Ibtidaiyah Swasta (MIS) Pangkalan</strong>, Lembursitu, Kota Sukabumi. Kami memadukan kurikulum pendidikan nasional dan nilai-nilai keislaman untuk membentuk karakter anak sejak dini.
+        </p>
+
+        <!-- Tombol Aksi (CTA) -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button onclick="openModalPPDB()" class="bg-goldbrand-500 hover:bg-goldbrand-400 text-slate-900 font-extrabold px-6 py-3.5 rounded-full shadow-lg transition flex items-center gap-2 cursor-pointer">
+            <span>Daftar PPDB Sekarang</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <a href="#profil" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-6 py-3.5 rounded-full transition flex items-center gap-2">
+            <i class="fa-solid fa-school"></i>
+            <span>Lihat Profil Sekolah</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 3. KEUNGGULAN UTAMA (4 HIGHLIGHT) ==================== -->
+  <section class="py-12 bg-slate-50 border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="p-5 rounded-2xl bg-white shadow-xs hover:shadow-md transition border border-slate-100">
+          <div class="w-11 h-11 rounded-xl bg-tealbrand-700 text-goldbrand-400 flex items-center justify-center text-lg mb-4">
+            <i class="fa-solid fa-hands-praying"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1.5">1. Pembiasaan Ibadah Harian</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Shalat Dhuha, dzikir pagi, pembacaan surat-surat pendek, dan shalat Dzuhur berjamaah.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white shadow-xs hover:shadow-md transition border border-slate-100">
+          <div class="w-11 h-11 rounded-xl bg-tealbrand-700 text-goldbrand-400 flex items-center justify-center text-lg mb-4">
+            <i class="fa-solid fa-heart"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1.5">2. Pendidikan Karakter Islami</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Penanaman adab, sopan santun, dan akhlak mulia dalam lingkungan pergaulan sehari-hari.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white shadow-xs hover:shadow-md transition border border-slate-100">
+          <div class="w-11 h-11 rounded-xl bg-tealbrand-700 text-goldbrand-400 flex items-center justify-center text-lg mb-4">
+            <i class="fa-solid fa-tree"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1.5">3. Lingkungan Asri & Nyaman</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Berdiri di atas lahan seluas 1.492 m² di kawasan Cipanengah yang kondusif untuk belajar.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white shadow-xs hover:shadow-md transition border border-slate-100">
+          <div class="w-11 h-11 rounded-xl bg-tealbrand-700 text-goldbrand-400 flex items-center justify-center text-lg mb-4">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 text-base mb-1.5">4. Terakreditasi B</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Standar mutu pendidikan yang diakui secara nasional di bawah naungan Kementerian Agama RI.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. PROFIL SEKOLAH (TENTANG, VISI MISI, IDENTITAS) ==================== -->
+  <section id="profil" class="py-16 md:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      
+      <!-- Bagian Atas: Foto Lingkaran (Dinamis dari Appwrite id="profilImage") & Tentang Kami -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-72 h-72 sm:w-80 sm:h-80">
+            <div class="w-full h-full rounded-full overflow-hidden border-8 border-tealbrand-50 shadow-xl">
+              <img id="profilImage" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80" alt="Kegiatan Belajar MIS Pangkalan" class="w-full h-full object-cover" />
+            </div>
+            <div class="absolute bottom-3 left-0 bg-goldbrand-500 text-slate-900 font-extrabold text-xs px-4 py-2 rounded-full shadow-md">
+              Berdiri 22 Juni 2010
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand-600">Profil Madrasah</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Tentang <span class="text-tealbrand-700">MIS Pangkalan</span>
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            MIS Pangkalan merupakan lembaga pendidikan dasar berciri khas Islam di bawah naungan Kementerian Agama Republik Indonesia. Didirikan pada <strong>22 Juni 2010</strong>, kami berkomitmen menjadi mitra orang tua dalam mendidik putra-putri Kota Sukabumi agar unggul dalam ilmu pengetahuan umum sekaligus kokoh dalam pemahaman agama.
+          </p>
+
+          <!-- Kotak Visi -->
+          <div class="bg-tealbrand-50 border-l-4 border-tealbrand-700 p-4 rounded-r-xl mt-4">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-tealbrand-700 mb-1">Visi Madrasah</h3>
+            <p class="text-sm font-bold text-slate-800 italic">
+              "Terwujudnya Peserta Didik yang Beriman, Bertaqwa, Berakhlak Mulia, Cerdas, Terampil, dan Mandiri."
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian Bawah: Misi & Identitas Resmi Madrasah -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 bg-slate-50 p-6 sm:p-8 rounded-2xl border border-slate-100">
+          <h3 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-tealbrand-700 text-goldbrand-400 flex items-center justify-center text-sm"><i class="fa-solid fa-bullseye"></i></span>
+            <span>Misi Madrasah</span>
+          </h3>
+          <ol class="space-y-3 text-sm text-slate-700 list-decimal pl-5">
+            <li class="leading-relaxed">Menanamkan nilai-nilai keimanan dan ketaqwaan melalui pengamalan ajaran Islam dalam kehidupan sehari-hari.</li>
+            <li class="leading-relaxed">Melaksanakan pembelajaran aktif, inovatif, kreatif, efektif, dan menyenangkan (<strong>PAIKEM</strong>).</li>
+            <li class="leading-relaxed">Membiasakan literasi keislaman, membaca Al-Qur'an dengan baik, dan perilaku akhlakul karimah.</li>
+            <li class="leading-relaxed">Menggali dan mengembangkan potensi, minat, serta bakat siswa di bidang akademik maupun non-akademik.</li>
+          </ol>
+        </div>
+
+        <div class="lg:col-span-5 bg-tealbrand-700 text-white p-6 sm:p-8 rounded-2xl shadow-md">
+          <h3 class="text-lg font-extrabold text-goldbrand-400 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-id-card"></i>
+            <span>Identitas Resmi Madrasah</span>
+          </h3>
+          <dl class="space-y-2.5 text-xs">
+            <div class="flex justify-between py-1.5 border-b border-tealbrand-600">
+              <dt class="text-tealbrand-100">Nama Madrasah</dt>
+              <dd class="font-bold text-right">MIS Pangkalan</dd>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-tealbrand-600">
+              <dt class="text-tealbrand-100">NPSN</dt>
+              <dd class="font-bold text-right">60709695</dd>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-tealbrand-600">
+              <dt class="text-tealbrand-100">Status</dt>
+              <dd class="font-bold text-right">Swasta (Naungan Kemenag)</dd>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-tealbrand-600 gap-4">
+              <dt class="text-tealbrand-100 shrink-0">Akreditasi</dt>
+              <dd class="font-bold text-right">B (SK No. 02.00/128/SK/BAN-SM/IX/2018)</dd>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-tealbrand-600 gap-4">
+              <dt class="text-tealbrand-100 shrink-0">SK Pendirian</dt>
+              <dd class="font-bold text-right">Kd.10.18/4/PP.00.4/51/2010 (22 Juni 2010)</dd>
+            </div>
+            <div class="flex justify-between py-1.5">
+              <dt class="text-tealbrand-100">Luas Tanah</dt>
+              <dd class="font-bold text-right">1.492 m²</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 5. KURIKULUM & PROGRAM UNGGULAN ==================== -->
+  <section id="kurikulum" class="py-16 md:py-20 bg-tealbrand-700 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-goldbrand-400">Akademik & Pembiasaan</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Kurikulum & Program Unggulan</h2>
+        </div>
+        <div class="lg:col-span-6 bg-tealbrand-800/80 border border-tealbrand-500/40 p-5 rounded-2xl">
+          <h3 class="text-sm font-bold text-goldbrand-400 mb-1"><i class="fa-solid fa-book-open mr-1.5"></i> Kurikulum Terpadu</h3>
+          <p class="text-xs sm:text-sm text-tealbrand-50 leading-relaxed">
+            Mengintegrasikan <strong>Kurikulum Merdeka dan Kurikulum Berbasis Cinta</strong> dengan <strong>Pembelajaran mendalam (deep learning)</strong> yang diinsersi dengan cinta kepada Allah (mahabbah).
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-goldbrand-400 mb-5">Program Harian & Mingguan</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white text-slate-800 rounded-2xl p-6 shadow-lg">
+            <div class="w-11 h-11 rounded-xl bg-tealbrand-50 text-tealbrand-700 flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-sun"></i>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">Morning Spirit</h4>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Pembacaan surat pendek pilihan, Asmaul Husna, dan doa harian sebelum memulai pelajaran.
+            </p>
+          </div>
+
+          <div class="bg-white text-slate-800 rounded-2xl p-6 shadow-lg">
+            <div class="w-11 h-11 rounded-xl bg-tealbrand-50 text-tealbrand-700 flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-book-quran"></i>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">Bimbingan Baca Tulis Al-Qur'an (BTQ)</h4>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Pendampingan dasar membaca dan menulis huruf hijaiyah serta Al-Qur'an sesuai kaidah tajwid.
+            </p>
+          </div>
+
+          <div class="bg-white text-slate-800 rounded-2xl p-6 shadow-lg">
+            <div class="w-11 h-11 rounded-xl bg-tealbrand-50 text-tealbrand-700 flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-hand-holding-heart"></i>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">Jum'at Berkah & Berbagi</h4>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Melatih kepedulian sosial, berinfaq, dan kebersamaan sejak dini di lingkungan madrasah.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-goldbrand-400 mb-5">Kegiatan Ekstrakurikuler</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-tealbrand-800 border border-tealbrand-600 rounded-xl p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-lg bg-goldbrand-500 text-slate-900 flex items-center justify-center font-bold shrink-0">
+              <i class="fa-solid fa-campground"></i>
+            </div>
+            <span class="text-sm font-bold">Pramuka (Penggalang & Siaga)</span>
+          </div>
+
+          <div class="bg-tealbrand-800 border border-tealbrand-600 rounded-xl p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-lg bg-goldbrand-500 text-slate-900 flex items-center justify-center font-bold shrink-0">
+              <i class="fa-solid fa-drum"></i>
+            </div>
+            <span class="text-sm font-bold">Marawis / Hadroh & Seni Islami</span>
+          </div>
+
+          <div class="bg-tealbrand-800 border border-tealbrand-600 rounded-xl p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-lg bg-goldbrand-500 text-slate-900 flex items-center justify-center font-bold shrink-0">
+              <i class="fa-solid fa-medal"></i>
+            </div>
+            <span class="text-sm font-bold">Pencak Silat / Olahraga</span>
+          </div>
+
+          <div class="bg-tealbrand-800 border border-tealbrand-600 rounded-xl p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-lg bg-goldbrand-500 text-slate-900 flex items-center justify-center font-bold shrink-0">
+              <i class="fa-solid fa-pen-nib"></i>
+            </div>
+            <span class="text-sm font-bold">Kaligrafi & Pidato Da'i Cilik (Pildacil)</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 6. INFORMASI PPDB (SYARAT & ALUR) ==================== -->
+  <section id="ppdb" class="py-16 md:py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-wider text-tealbrand-600">Penerimaan Peserta Didik Baru</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+          Penerimaan Peserta Didik Baru (PPDB) Tahun Ajaran 2027/2028
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-2">
+          Mari bergabung menjadi bagian dari keluarga besar MIS Pangkalan, Lembursitu, Kota Sukabumi.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Syarat Pendaftaran -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-7 sm:p-8 shadow-sm border border-slate-100 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-xl bg-tealbrand-700 text-goldbrand-400 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-file-lines"></i>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-900">Syarat Pendaftaran</h3>
+            </div>
+            <ul class="space-y-3 text-sm text-slate-700">
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-goldbrand-500 text-base mt-0.5"></i>
+                <span>Mengisi formulir pendaftaran (online melalui website ini / offline di sekretariat madrasah).</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-goldbrand-500 text-base mt-0.5"></i>
+                <span>Fotokopi Akta Kelahiran (2 lembar).</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-goldbrand-500 text-base mt-0.5"></i>
+                <span>Fotokopi Kartu Keluarga (KK) dan KTP Orang Tua (2 lembar).</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-goldbrand-500 text-base mt-0.5"></i>
+                <span>Fotokopi Ijazah TK/RA (jika ada, dapat menyusul).</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-check text-goldbrand-500 text-base mt-0.5"></i>
+                <span>Pas foto ukuran 3x4 berlatar belakang merah (4 lembar).</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-slate-100">
+            <button onclick="openModalPPDB()" class="w-full bg-goldbrand-500 hover:bg-goldbrand-400 text-slate-900 font-extrabold text-sm py-3.5 rounded-xl shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-pen-to-square mr-1.5"></i> Isi Formulir PPDB Online Sekarang
+            </button>
+          </div>
+        </div>
+
+        <!-- Alur Pendaftaran -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-7 sm:p-8 shadow-sm border border-slate-100">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-xl bg-tealbrand-700 text-goldbrand-400 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-route"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Alur Pendaftaran</h3>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex items-start gap-4 p-3.5 rounded-2xl bg-tealbrand-50/60 border border-tealbrand-100">
+              <div class="w-8 h-8 rounded-full bg-tealbrand-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Isi Formulir Pendaftaran</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Orang tua/wali mengisi data calon peserta didik secara online atau datang langsung ke MIS Pangkalan.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4 p-3.5 rounded-2xl bg-tealbrand-50/60 border border-tealbrand-100">
+              <div class="w-8 h-8 rounded-full bg-tealbrand-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">2</div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Verifikasi Berkas di Sekretariat Madrasah</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Menyerahkan kelengkapan berkas persyaratan pada jam operasional (Senin – Sabtu, 07.00 – 13.00 WIB).</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4 p-3.5 rounded-2xl bg-tealbrand-50/60 border border-tealbrand-100">
+              <div class="w-8 h-8 rounded-full bg-tealbrand-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0">3</div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Observasi Kesiapan Belajar Calon Siswa</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Pemetaan kemampuan dasar dan kesiapan belajar anak secara ramah dan menyenangkan.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4 p-3.5 rounded-2xl bg-tealbrand-50/60 border border-tealbrand-100">
+              <div class="w-8 h-8 rounded-full bg-goldbrand-500 text-slate-900 font-extrabold text-sm flex items-center justify-center shrink-0">4</div>
+              <div>
+                <h4 class="font-bold text-sm text-slate-900">Pengumuman & Daftar Ulang</h4>
+                <p class="text-xs text-slate-600 mt-0.5">Konfirmasi penerimaan dan penyelesaian administrasi daftar ulang siswa baru.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. GALERI KEGIATAN (DINAMIS APPWRITE) ==================== -->
+  <section id="galeri" class="py-16 md:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-wider text-tealbrand-600">Dokumentasi Madrasah</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Galeri Kegiatan</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-2">Dokumentasi kegiatan pembelajaran, pembiasaan ibadah, dan ekstrakurikuler siswa MIS Pangkalan.</p>
+      </div>
+
+      <!-- Container dinamis terhubung ke tabel galeri_kegiatan Appwrite -->
+      <div id="galeriContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="group relative overflow-hidden rounded-xl shadow-sm bg-slate-100">
+          <img onclick="openLightbox(this.src)" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80" alt="Kegiatan Belajar" class="h-44 w-full object-cover cursor-pointer group-hover:scale-105 transition duration-300" />
+          <div class="bg-tealbrand-900/85 text-white text-[11px] px-3 py-1.5 truncate">Kegiatan Belajar Mengajar</div>
+        </div>
+        <div class="group relative overflow-hidden rounded-xl shadow-sm bg-slate-100">
+          <img onclick="openLightbox(this.src)" src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80" alt="Siswa Berprestasi" class="h-44 w-full object-cover cursor-pointer group-hover:scale-105 transition duration-300" />
+          <div class="bg-tealbrand-900/85 text-white text-[11px] px-3 py-1.5 truncate">Pembinaan Prestasi Siswa</div>
+        </div>
+        <div class="group relative overflow-hidden rounded-xl shadow-sm bg-slate-100">
+          <img onclick="openLightbox(this.src)" src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80" alt="Kegiatan Kelas" class="h-44 w-full object-cover cursor-pointer group-hover:scale-105 transition duration-300" />
+          <div class="bg-tealbrand-900/85 text-white text-[11px] px-3 py-1.5 truncate">Pembelajaran Aktif di Kelas</div>
+        </div>
+        <div class="group relative overflow-hidden rounded-xl shadow-sm bg-slate-100">
+          <img onclick="openLightbox(this.src)" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80" alt="Diskusi Siswa" class="h-44 w-full object-cover cursor-pointer group-hover:scale-105 transition duration-300" />
+          <div class="bg-tealbrand-900/85 text-white text-[11px] px-3 py-1.5 truncate">Kebersamaan & Karakter Islami</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 8. INFO TERBARU (BERITA DINAMIS APPWRITE) ==================== -->
+  <section id="berita" class="py-16 bg-slate-50 border-t border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-tealbrand-600">Kabar Madrasah</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Info Terbaru</h2>
+        </div>
+        <p id="appwriteStatus" class="text-xs text-slate-500">
+          Terhubung dengan sistem informasi PPDB online MIS Pangkalan.
+        </p>
+      </div>
+
+      <!-- Container dinamis terhubung ke tabel berita_madrasah Appwrite -->
+      <div id="newsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col">
+          <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80" alt="PPDB MIS Pangkalan" class="h-44 w-full object-cover" />
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-tealbrand-600">Info PPDB</span>
+              <h3 class="font-bold text-base text-slate-900 mt-1">Penerimaan Peserta Didik Baru MIS Pangkalan Telah Dibuka</h3>
+              <p class="text-xs text-slate-500 mt-2 leading-relaxed">Pendaftaran dapat dilakukan secara online maupun datang langsung ke sekretariat di Jl. Merdeka No. 120 Cipanengah.</p>
+            </div>
+            <span class="text-[11px] text-slate-400 mt-4 block">MIS Pangkalan • Kota Sukabumi</span>
+          </div>
+        </article>
+
+        <article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col">
+          <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=600&q=80" alt="Program BTQ" class="h-44 w-full object-cover" />
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-tealbrand-600">Program Keagamaan</span>
+              <h3 class="font-bold text-base text-slate-900 mt-1">Pembiasaan Morning Spirit & Bimbingan Baca Tulis Al-Qur'an</h3>
+              <p class="text-xs text-slate-500 mt-2 leading-relaxed">Setiap pagi siswa dibiasakan membaca Asmaul Husna, surat pendek, dan pendampingan BTQ sesuai tajwid.</p>
+            </div>
+            <span class="text-[11px] text-slate-400 mt-4 block">MIS Pangkalan • Kota Sukabumi</span>
+          </div>
+        </article>
+
+        <article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col">
+          <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=600&q=80" alt="Jum'at Berkah" class="h-44 w-full object-cover" />
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-tealbrand-600">Karakter Islami</span>
+              <h3 class="font-bold text-base text-slate-900 mt-1">Kegiatan Jum'at Berkah & Berbagi Melatih Kepedulian Siswa</h3>
+              <p class="text-xs text-slate-500 mt-2 leading-relaxed">Menumbuhkan semangat berinfaq dan kepedulian sosial peserta didik sejak usia sekolah dasar.</p>
+            </div>
+            <span class="text-[11px] text-slate-400 mt-4 block">MIS Pangkalan • Kota Sukabumi</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 9. KONTAK, PETA LOKASI & FOOTER ==================== -->
+  <footer id="lokasi" class="bg-tealbrand-900 text-tealbrand-100">
+    <!-- Bar Tagline Atas -->
+    <div class="bg-tealbrand-800 border-b border-tealbrand-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl font-extrabold text-goldbrand-400">#</span>
+          <p class="text-base sm:text-lg font-extrabold text-white">Mewujudkan Generasi Islami, Cerdas, dan Berakhlakul Karimah</p>
+        </div>
+        <button onclick="openModalPPDB()" class="bg-goldbrand-500 hover:bg-goldbrand-400 text-slate-900 font-bold text-xs px-6 py-3 rounded-full shadow transition cursor-pointer shrink-0">
+          Daftar PPDB Sekarang
+        </button>
+      </div>
+    </div>
+
+    <!-- Konten Utama Footer & Peta Lokasi -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 text-xs">
+      <!-- Kolom 1: Identitas (4 Kolom) -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="flex items-center gap-3">
+          <img 
+            src="assets/logo-mis-pangkalan.png" 
+            alt="Logo MIS Pangkalan" 
+            class="w-11 h-11 object-contain bg-white rounded-xl p-1 shrink-0"
+          />
+          <div>
+            <span class="block text-base font-extrabold text-white">MIS PANGKALAN</span>
+            <span class="block text-[11px] text-goldbrand-400">NPSN: 60709695 • Akreditasi B</span>
+          </div>
+        </div>
+        <p class="leading-relaxed text-tealbrand-100/80">
+          Madrasah Ibtidaiyah Swasta di bawah naungan Kementerian Agama Republik Indonesia. Memadukan kurikulum pendidikan nasional dan nilai-nilai keislaman.
+        </p>
+        <div class="space-y-2 pt-1">
+          <p><i class="fa-solid fa-location-dot text-goldbrand-400 mr-2"></i> Jl. Merdeka No. 120 Pangkalan, RT 03/RW 06, Kel. Cipanengah, Kec. Lembursitu, Kota Sukabumi, Jawa Barat 43168.</p>
+          <p><i class="fa-solid fa-clock text-goldbrand-400 mr-2"></i> Senin – Sabtu, Pukul 07.00 – 13.00 WIB</p>
+          <p><i class="fa-brands fa-whatsapp text-goldbrand-400 mr-2"></i> <span id="footerWaText">0852-1250-9872</span> (Admin Madrasah)</p>
+          <p><i class="fa-solid fa-envelope text-goldbrand-400 mr-2"></i> mispangkalan.sukabumi@gmail.com</p>
+        </div>
+      </div>
+
+      <!-- Kolom 2: Navigasi (3 Kolom) -->
+      <div class="lg:col-span-3">
+        <h4 class="text-white font-bold text-sm mb-4">Tautan Menu</h4>
+        <ul class="space-y-2.5">
+          <li><a href="#beranda" class="hover:text-goldbrand-400 transition">Beranda</a></li>
+          <li><a href="#profil" class="hover:text-goldbrand-400 transition">Profil & Visi Misi</a></li>
+          <li><a href="#kurikulum" class="hover:text-goldbrand-400 transition">Kurikulum & Program Unggulan</a></li>
+          <li><a href="#ppdb" class="hover:text-goldbrand-400 transition">Syarat & Alur PPDB</a></li>
+          <li><a href="#galeri" class="hover:text-goldbrand-400 transition">Galeri Kegiatan</a></li>
+          <li><a href="#berita" class="hover:text-goldbrand-400 transition">Info Terbaru</a></li>
+        </ul>
+      </div>
+
+      <!-- Kolom 3: Google Maps Lokasi (5 Kolom) -->
+      <div class="lg:col-span-5">
+        <h4 class="text-white font-bold text-sm mb-3">Peta Lokasi Madrasah</h4>
+        <div class="rounded-2xl overflow-hidden border-2 border-tealbrand-700 shadow-lg h-56 bg-tealbrand-800">
+          <iframe
+            title="Peta Lokasi MIS Pangkalan Lembursitu Sukabumi"
+            src="https://maps.google.com/maps?q=Jl.%20Merdeka%20No.%20120%20Cipanengah%20Lembursitu%20Kota%20Sukabumi&t=&z=16&ie=UTF8&iwloc=&output=embed"
+            width="100%"
+            height="100%"
+            style="border:0;"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-tealbrand-800 py-4 text-center text-[11px] text-tealbrand-100/60">
+      &copy; 2026 MIS Pangkalan Kota Sukabumi. All Rights Reserved.
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL FORM PENDAFTARAN PPDB (APPWRITE) ==================== -->
+  <div id="modalPPDB" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="bg-tealbrand-700 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base">Formulir PPDB Online MIS Pangkalan</h3>
+          <p class="text-xs text-tealbrand-100">Lembursitu, Kota Sukabumi • TA 2027/2028</p>
+        </div>
+        <button onclick="closeModalPPDB()" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formPPDB" class="p-6 space-y-4 text-sm max-h-[82vh] overflow-y-auto">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Calon Siswa *</label>
+          <input type="text" id="namaSiswaInput" required placeholder="Contoh: Muhammad Rizki" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-tealbrand-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin *</label>
+            <select id="jkInput" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-tealbrand-600">
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Asal TK / RA / PAUD</label>
+            <input type="text" id="asalSekolahInput" placeholder="Contoh: RA Al-Ikhlas (atau Belum Sekolah)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-tealbrand-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Orang Tua / Wali *</label>
+            <input type="text" id="namaOrtuInput" required placeholder="Nama Ayah / Ibu" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-tealbrand-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Aktif *</label>
+            <input type="tel" id="noWaInput" required placeholder="Contoh: 085212509872" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-tealbrand-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap *</label>
+          <textarea id="alamatInput" rows="2" required placeholder="Kp. / Jl., RT/RW, Kelurahan, Kecamatan" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-tealbrand-600"></textarea>
+        </div>
+
+        <!-- Notifikasi Hasil Submit -->
+        <div id="formAlert" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModalPPDB()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Batal</button>
+          <button type="submit" id="btnSubmitPPDB" class="bg-tealbrand-700 hover:bg-tealbrand-600 text-white font-bold text-xs px-6 py-3 rounded-xl shadow transition cursor-pointer">
+            Kirim Pendaftaran
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX GALERI ==================== -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4 cursor-zoom-out">
+    <img id="lightboxImg" src="" alt="Preview" class="max-h-[85vh] max-w-full rounded-xl shadow-2xl" />
+  </div>
+
+  <!-- ==================== JAVASCRIPT & KONFIGURASI APPWRITE ==================== -->
+  <script>
+    // 1. KONFIGURASI APPWRITE CLOUD
+    const APPWRITE_CONFIG = {
+      endpoint: 'https://sgp.cloud.appwrite.io/v1',
+      projectId: '6b14f049000560a80454',
+      databaseId: '6b14f2d00005fac50aef',
+      collectionKontakId: 'pengaturan_kontak',
+      collectionPpdbId: 'pendaftaran_ppdb',
+      collectionBeritaId: 'berita_madrasah'
+    };
+
+    // Nomor WhatsApp bawaan (otomatis diperbarui dari Appwrite pengaturan_kontak jika diatur admin)
+    let activeWaTampil = '0852-1250-9872';
+    let activeWaLink = '6285212509872';
+
+    const { Client, Databases, ID, Query } = Appwrite;
+    const client = new Client();
+
+    let isAppwriteConfigured = false;
+    if (APPWRITE_CONFIG.projectId && APPWRITE_CONFIG.databaseId) {
+      client
+        .setEndpoint(APPWRITE_CONFIG.endpoint)
+        .setProject(APPWRITE_CONFIG.projectId);
+      isAppwriteConfigured = true;
+    }
+
+    const databases = new Databases(client);
+
+    // 2. MUAT KONTEN DINAMIS DARI APPWRITE (KONTAK WA, HERO, PROFIL, GALERI & BERITA)
+    async function loadDynamicContentFromAppwrite() {
+      if (!isAppwriteConfigured) return;
+
+      // 0. Muat Nomor WhatsApp Admin PPDB
+      try {
+        const kontakRes = await databases.listDocuments(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collectionKontakId,
+          [Query.limit(1)]
+        );
+        if (kontakRes.documents.length > 0) {
+          const doc = kontakRes.documents[0];
+          if (doc.no_wa_tampil) activeWaTampil = doc.no_wa_tampil;
+          if (doc.no_wa_link) activeWaLink = doc.no_wa_link.replace(/[^0-9]/g, '');
+
+          const headerWaText = document.getElementById('headerWaText');
+          const headerWaLink = document.getElementById('headerWaLink');
+          const footerWaText = document.getElementById('footerWaText');
+
+          if (headerWaText) headerWaText.textContent = activeWaTampil;
+          if (headerWaLink) headerWaLink.href = `https://wa.me/${activeWaLink}`;
+          if (footerWaText) footerWaText.textContent = activeWaTampil;
+        }
+      } catch (e) { console.warn('Menggunakan nomor WA default:', e.message); }
+
+      // 1. Muat Foto Hero & Profil
+      try {
+        const fotoRes = await databases.listDocuments(
+          APPWRITE_CONFIG.databaseId,
+          'pengaturan_foto'
+        );
+        fotoRes.documents.forEach(doc => {
+          if (doc.posisi === 'hero' && doc.image_url) {
+            const heroEl = document.getElementById('heroImage');
+            if (heroEl) heroEl.src = doc.image_url;
+          }
+          if (doc.posisi === 'profil' && doc.image_url) {
+            const profilEl = document.getElementById('profilImage');
+            if (profilEl) profilEl.src = doc.image_url;
+          }
+        });
+      } catch (e) { console.warn('Foto utama belum diatur:', e.message); }
+
+      // 2. Muat Galeri Kegiatan
+      try {
+        const galeriRes = await databases.listDocuments(
+          APPWRITE_CONFIG.databaseId,
+          'galeri_kegiatan',
+          [Query.orderDesc('$createdAt'), Query.limit(8)]
+        );
+        if (galeriRes.documents.length > 0) {
+          document.getElementById('galeriContainer').innerHTML = galeriRes.documents.map(doc => `
+            <div class="group relative overflow-hidden rounded-xl shadow-sm bg-slate-100">
+              <img onclick="openLightbox(this.src)" src="${doc.image_url}" alt="${doc.judul || 'Galeri MIS Pangkalan'}" class="h-44 w-full object-cover cursor-pointer group-hover:scale-105 transition duration-300" />
+              <div class="bg-tealbrand-900/85 text-white text-[11px] px-3 py-1.5 truncate">${doc.judul || 'Kegiatan Madrasah'}</div>
+            </div>
+          `).join('');
+        }
+      } catch (e) { console.warn('Galeri belum diisi:', e.message); }
+
+      // 3. Muat Info Terbaru / Berita
+      try {
+        const beritaRes = await databases.listDocuments(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collectionBeritaId,
+          [Query.orderDesc('$createdAt'), Query.limit(6)]
+        );
+        if (beritaRes.documents.length > 0) {
+          document.getElementById('newsContainer').innerHTML = beritaRes.documents.map(doc => `
+            <article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col">
+              <img src="${doc.gambar_url}" alt="${doc.judul}" class="h-44 w-full object-cover" />
+              <div class="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="text-[11px] font-bold text-tealbrand-600">${doc.kategori || 'Info Madrasah'}</span>
+                  <h3 class="font-bold text-base text-slate-900 mt-1">${doc.judul}</h3>
+                  <p class="text-xs text-slate-500 mt-2 leading-relaxed">${doc.ringkasan || ''}</p>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-4 block">${new Date(doc.$createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              </div>
+            </article>
+          `).join('');
+        }
+      } catch (e) { console.warn('Berita belum diisi:', e.message); }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDynamicContentFromAppwrite);
+
+    // 3. SIMPAN DATA PENDAFTARAN PPDB KE APPWRITE DATABASE + ARAHKAN KE WHATSAPP ADMIN DINAMIS
+    document.getElementById('formPPDB').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const btn = document.getElementById('btnSubmitPPDB');
+      const alertBox = document.getElementById('formAlert');
+
+      const payload = {
+        nama_siswa: document.getElementById('namaSiswaInput').value.trim(),
+        jenis_kelamin: document.getElementById('jkInput').value,
+        asal_sekolah: document.getElementById('asalSekolahInput').value.trim() || '-',
+        nama_ortu: document.getElementById('namaOrtuInput').value.trim(),
+        no_wa: document.getElementById('noWaInput').value.trim(),
+        alamat: document.getElementById('alamatInput').value.trim(),
+        status: 'Menunggu Verifikasi Berkas'
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim data...';
+      alertBox.classList.add('hidden');
+
+      try {
+        await databases.createDocument(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collectionPpdbId,
+          ID.unique(),
+          payload
+        );
+
+        const pesanWa = `Assalamu'alaikum Admin PPDB MIS Pangkalan, saya telah mengisi formulir pendaftaran online:
+
+• Nama Siswa: *${payload.nama_siswa}*
+• Jenis Kelamin: ${payload.jenis_kelamin}
+• Asal TK/RA: ${payload.asal_sekolah}
+• Nama Orang Tua: ${payload.nama_ortu}
+• No. WA: ${payload.no_wa}
+
+Mohon informasi jadwal verifikasi berkas. Terima kasih.`;
+        const waUrl = `https://wa.me/${activeWaLink}?text=${encodeURIComponent(pesanWa)}`;
+
+        alertBox.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        alertBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Pendaftaran berhasil! Data tersimpan dan mengarahkan ke WhatsApp Admin PPDB (${activeWaTampil})... <br><a href="${waUrl}" target="_blank" class="inline-block mt-2 underline font-bold text-tealbrand-700">Klik di sini jika WhatsApp tidak terbuka otomatis</a>`;
+        alertBox.classList.remove('hidden');
+        window.open(waUrl, '_blank');
+        this.reset();
+      } catch (error) {
+        alertBox.className = 'p-3 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200';
+        alertBox.textContent = 'Gagal mengirim data: ' + error.message;
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Pendaftaran';
+      }
+    });
+
+    // 4. INTERAKSI UI
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+
+    function closeMobileMenu() {
+      document.getElementById('mobileMenu').classList.add('hidden');
+    }
+
+    function openModalPPDB() {
+      document.getElementById('formAlert').classList.add('hidden');
+      document.getElementById('modalPPDB').classList.remove('hidden');
+    }
+
+    function closeModalPPDB() {
+      document.getElementById('modalPPDB').classList.add('hidden');
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
