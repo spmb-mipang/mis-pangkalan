@@ -20,7 +20,7 @@
           <i class="fa-solid fa-lock"></i>
         </div>
         <h1 class="text-xl font-extrabold text-slate-900">Admin Website MIS Pangkalan</h1>
-        <p class="text-xs text-slate-500 mt-1">Masuk untuk mengelola data PPDB, kontak, foto utama, galeri, dan info kegiatan.</p>
+        <p class="text-xs text-slate-500 mt-1">Masuk untuk mengelola data PPDB, kontak, visi misi, foto utama, galeri, dan info kegiatan.</p>
       </div>
 
       <form id="loginForm" class="space-y-4 text-sm">
@@ -47,7 +47,7 @@
       <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
         <div>
           <h1 class="font-extrabold text-base">Dasbor Konten & PPDB MIS Pangkalan</h1>
-          <p class="text-xs text-teal-200">Rekap Pendaftar Excel, Nomor WA PPDB, Foto Beranda, Galeri & Info Kegiatan</p>
+          <p class="text-xs text-teal-200">Rekap Pendaftar Excel, Nomor WA PPDB, Visi Misi, Foto Beranda, Galeri & Info Kegiatan</p>
         </div>
         <div class="flex items-center gap-3 shrink-0">
           <a href="index.html" target="_blank" class="text-xs bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-lg">
@@ -135,6 +135,34 @@
           </button>
         </form>
         <p id="status_kontak" class="text-xs font-medium mt-3"></p>
+      </section>
+
+      <!-- 0B. PENGATURAN VISI & MISI MADRASAH -->
+      <section class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200">
+        <div class="flex items-center gap-2.5 mb-1">
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-bullseye"></i>
+          </span>
+          <h2 class="text-base font-extrabold text-slate-900">Pengaturan Visi &amp; Misi Madrasah</h2>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Perubahan Visi &amp; Misi akan langsung tampil pada bagian Profil Madrasah di halaman depan.</p>
+
+        <form id="visiMisiForm" class="space-y-4 text-xs">
+          <div>
+            <label for="visiInput" class="block text-xs font-bold mb-1">Visi Madrasah *</label>
+            <textarea id="visiInput" rows="2" required placeholder="Masukkan visi madrasah..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-600"></textarea>
+          </div>
+          <div>
+            <label for="misiInput" class="block text-xs font-bold mb-1">Misi Madrasah (Tulis 1 poin misi per baris) *</label>
+            <textarea id="misiInput" rows="5" required placeholder="Baris 1: Menanamkan nilai-nilai keimanan...&#10;Baris 2: Melaksanakan pembelajaran aktif..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-600"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" id="btnSimpanVisiMisi" class="bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs py-2.5 px-5 rounded-xl cursor-pointer">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Visi &amp; Misi
+            </button>
+            <span id="status_visi_misi" class="text-xs font-medium"></span>
+          </div>
+        </form>
       </section>
       
       <!-- 1. GANTI FOTO UTAMA (HERO) & FOTO PROFIL -->
@@ -234,10 +262,20 @@
       bucketId: 'media_madrasah',
       collectionPpdbId: 'pendaftaran_ppdb',
       collectionKontakId: 'pengaturan_kontak',
+      collectionVisiMisiId: '6b153bbe003124845790',
+      documentVisiMisiId: '6b153ca7001f4509a380',
       collectionFotoId: 'pengaturan_foto',
       collectionGaleriId: 'galeri_kegiatan',
       collectionBeritaId: 'berita_madrasah'
     };
+
+    const DEFAULT_VISI = 'Terwujudnya Peserta Didik yang Beriman, Bertaqwa, Berakhlak Mulia, Cerdas, Terampil, dan Mandiri.';
+    const DEFAULT_MISI = [
+      'Menanamkan nilai-nilai keimanan dan ketaqwaan melalui pengamalan ajaran Islam dalam kehidupan sehari-hari.',
+      'Melaksanakan pembelajaran aktif, inovatif, kreatif, efektif, dan menyenangkan (PAIKEM).',
+      "Membiasakan literasi keislaman, membaca Al-Qur'an dengan baik, dan perilaku akhlakul karimah.",
+      'Menggali dan mengembangkan potensi, minat, serta bakat siswa di bidang akademik maupun non-akademik.'
+    ].join('\n');
 
     const { Client, Account, Databases, Storage, ID, Query } = Appwrite;
     const client = new Client()
@@ -267,6 +305,7 @@
         document.getElementById('dashboardSection').classList.remove('hidden');
         loadPendaftarList();
         loadKontakSetting();
+        loadVisiMisiSetting();
         loadAdminLists();
       } catch {
         document.getElementById('loginSection').classList.remove('hidden');
@@ -510,6 +549,72 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Nomor WA';
+      }
+    });
+
+    // 0B. MUAT & SIMPAN VISI & MISI MADRASAH
+    async function loadVisiMisiSetting() {
+      const visiInput = document.getElementById('visiInput');
+      const misiInput = document.getElementById('misiInput');
+      const statusEl = document.getElementById('status_visi_misi');
+
+      visiInput.value = DEFAULT_VISI;
+      misiInput.value = DEFAULT_MISI;
+
+      try {
+        const doc = await databases.getDocument(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collectionVisiMisiId,
+          APPWRITE_CONFIG.documentVisiMisiId
+        );
+        if (doc.visi && doc.visi.trim()) {
+          visiInput.value = doc.visi.trim().replace(/^"+|"+$/g, '');
+        }
+        if (doc.misi && doc.misi.trim()) {
+          misiInput.value = doc.misi.trim();
+        }
+      } catch (err) {
+        console.warn('Memakai Visi & Misi default:', err.message);
+        if (statusEl) {
+          statusEl.className = 'text-xs font-medium text-amber-700';
+          statusEl.textContent = 'Catatan: belum tersimpan di database, menampilkan teks bawaan.';
+        }
+      }
+    }
+
+    document.getElementById('visiMisiForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSimpanVisiMisi');
+      const statusEl = document.getElementById('status_visi_misi');
+      const visiVal = document.getElementById('visiInput').value.trim().replace(/^"+|"+$/g, '');
+      const misiVal = document.getElementById('misiInput').value
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .join('\n');
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...';
+      statusEl.className = 'text-xs font-medium text-slate-600';
+      statusEl.textContent = 'Menyimpan Visi & Misi...';
+
+      try {
+        await databases.updateDocument(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collectionVisiMisiId,
+          APPWRITE_CONFIG.documentVisiMisiId,
+          { visi: visiVal, misi: misiVal }
+        );
+        document.getElementById('visiInput').value = visiVal;
+        document.getElementById('misiInput').value = misiVal;
+        statusEl.className = 'text-xs font-medium text-emerald-700';
+        statusEl.textContent = 'Visi & Misi berhasil disimpan! Silakan refresh halaman utama.';
+      } catch (err) {
+        statusEl.className = 'text-xs font-medium text-red-600';
+        statusEl.textContent = 'Gagal menyimpan Visi & Misi: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Visi &amp; Misi';
       }
     });
 

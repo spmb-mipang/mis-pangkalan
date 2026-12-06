@@ -269,10 +269,10 @@
             MIS Pangkalan merupakan lembaga pendidikan dasar berciri khas Islam di bawah naungan Kementerian Agama Republik Indonesia. Didirikan pada <strong>22 Juni 2010</strong>, kami berkomitmen menjadi mitra orang tua dalam mendidik putra-putri Kota Sukabumi agar unggul dalam ilmu pengetahuan umum sekaligus kokoh dalam pemahaman agama.
           </p>
 
-          <!-- Kotak Visi -->
+          <!-- Kotak Visi (Dinamis dari Appwrite) -->
           <div class="bg-tealbrand-50 border-l-4 border-tealbrand-700 p-4 rounded-r-xl mt-4">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-tealbrand-700 mb-1">Visi Madrasah</h3>
-            <p class="text-sm font-bold text-slate-800 italic">
+            <p id="visiMadrasahTeks" class="text-sm font-bold text-slate-800 italic">
               "Terwujudnya Peserta Didik yang Beriman, Bertaqwa, Berakhlak Mulia, Cerdas, Terampil, dan Mandiri."
             </p>
           </div>
@@ -286,7 +286,8 @@
             <span class="w-8 h-8 rounded-lg bg-tealbrand-700 text-goldbrand-400 flex items-center justify-center text-sm"><i class="fa-solid fa-bullseye"></i></span>
             <span>Misi Madrasah</span>
           </h3>
-          <ol class="space-y-3 text-sm text-slate-700 list-decimal pl-5">
+          <!-- Daftar Misi (Dinamis dari Appwrite) -->
+          <ol id="misiMadrasahList" class="space-y-3 text-sm text-slate-700 list-decimal pl-5">
             <li class="leading-relaxed">Menanamkan nilai-nilai keimanan dan ketaqwaan melalui pengamalan ajaran Islam dalam kehidupan sehari-hari.</li>
             <li class="leading-relaxed">Melaksanakan pembelajaran aktif, inovatif, kreatif, efektif, dan menyenangkan (<strong>PAIKEM</strong>).</li>
             <li class="leading-relaxed">Membiasakan literasi keislaman, membaca Al-Qur'an dengan baik, dan perilaku akhlakul karimah.</li>
@@ -755,6 +756,8 @@
       projectId: '6b14f049000560a80454',
       databaseId: '6b14f2d00005fac50aef',
       collectionKontakId: 'pengaturan_kontak',
+      collectionVisiMisiId: '6b153bbe003124845790',
+      documentVisiMisiId: '6b153ca7001f4509a380',
       collectionPpdbId: 'pendaftaran_ppdb',
       collectionBeritaId: 'berita_madrasah'
     };
@@ -776,7 +779,16 @@
 
     const databases = new Databases(client);
 
-    // 2. MUAT KONTEN DINAMIS DARI APPWRITE (KONTAK WA, HERO, PROFIL, GALERI & BERITA)
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 2. MUAT KONTEN DINAMIS DARI APPWRITE (KONTAK WA, VISI MISI, HERO, PROFIL, GALERI & BERITA)
     async function loadDynamicContentFromAppwrite() {
       if (!isAppwriteConfigured) return;
 
@@ -801,6 +813,36 @@
           if (footerWaText) footerWaText.textContent = activeWaTampil;
         }
       } catch (e) { console.warn('Menggunakan nomor WA default:', e.message); }
+
+      // 0B. Muat Visi & Misi Madrasah
+      try {
+        const vmDoc = await databases.getDocument(
+          APPWRITE_CONFIG.databaseId,
+          APPWRITE_CONFIG.collectionVisiMisiId,
+          APPWRITE_CONFIG.documentVisiMisiId
+        );
+
+        const visiEl = document.getElementById('visiMadrasahTeks');
+        const misiListEl = document.getElementById('misiMadrasahList');
+
+        if (visiEl && vmDoc.visi && vmDoc.visi.trim()) {
+          const bersihVisi = vmDoc.visi.trim().replace(/^"+|"+$/g, '');
+          visiEl.textContent = `"${bersihVisi}"`;
+        }
+
+        if (misiListEl && vmDoc.misi && vmDoc.misi.trim()) {
+          const poinMisi = vmDoc.misi
+            .split(/\r?\n/)
+            .map(item => item.trim())
+            .filter(Boolean);
+
+          if (poinMisi.length > 0) {
+            misiListEl.innerHTML = poinMisi
+              .map(poin => `<li class="leading-relaxed">${escapeHtml(poin)}</li>`)
+              .join('');
+          }
+        }
+      } catch (e) { console.warn('Menggunakan Visi & Misi default:', e.message); }
 
       // 1. Muat Foto Hero & Profil
       try {
@@ -830,8 +872,8 @@
         if (galeriRes.documents.length > 0) {
           document.getElementById('galeriContainer').innerHTML = galeriRes.documents.map(doc => `
             <div class="group relative overflow-hidden rounded-xl shadow-sm bg-slate-100">
-              <img onclick="openLightbox(this.src)" src="${doc.image_url}" alt="${doc.judul || 'Galeri MIS Pangkalan'}" class="h-44 w-full object-cover cursor-pointer group-hover:scale-105 transition duration-300" />
-              <div class="bg-tealbrand-900/85 text-white text-[11px] px-3 py-1.5 truncate">${doc.judul || 'Kegiatan Madrasah'}</div>
+              <img onclick="openLightbox(this.src)" src="${doc.image_url}" alt="${escapeHtml(doc.judul || 'Galeri MIS Pangkalan')}" class="h-44 w-full object-cover cursor-pointer group-hover:scale-105 transition duration-300" />
+              <div class="bg-tealbrand-900/85 text-white text-[11px] px-3 py-1.5 truncate">${escapeHtml(doc.judul || 'Kegiatan Madrasah')}</div>
             </div>
           `).join('');
         }
@@ -847,12 +889,12 @@
         if (beritaRes.documents.length > 0) {
           document.getElementById('newsContainer').innerHTML = beritaRes.documents.map(doc => `
             <article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col">
-              <img src="${doc.gambar_url}" alt="${doc.judul}" class="h-44 w-full object-cover" />
+              <img src="${doc.gambar_url}" alt="${escapeHtml(doc.judul)}" class="h-44 w-full object-cover" />
               <div class="p-5 flex-1 flex flex-col justify-between">
                 <div>
-                  <span class="text-[11px] font-bold text-tealbrand-600">${doc.kategori || 'Info Madrasah'}</span>
-                  <h3 class="font-bold text-base text-slate-900 mt-1">${doc.judul}</h3>
-                  <p class="text-xs text-slate-500 mt-2 leading-relaxed">${doc.ringkasan || ''}</p>
+                  <span class="text-[11px] font-bold text-tealbrand-600">${escapeHtml(doc.kategori || 'Info Madrasah')}</span>
+                  <h3 class="font-bold text-base text-slate-900 mt-1">${escapeHtml(doc.judul)}</h3>
+                  <p class="text-xs text-slate-500 mt-2 leading-relaxed">${escapeHtml(doc.ringkasan || '')}</p>
                 </div>
                 <span class="text-[11px] text-slate-400 mt-4 block">${new Date(doc.$createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
               </div>
